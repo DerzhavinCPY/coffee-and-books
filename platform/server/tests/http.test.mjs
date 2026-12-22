@@ -34,7 +34,11 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
     assert.equal(map.pathname, '/map-widget/v1/');
     assert.equal(map.searchParams.get('ouri'), 'ymapsbm1://geo?data=IgoNVJYQQhURh1pC');
     assert.equal(result.body.data.description.length, 3);
-    assert.deepEqual(result.body.data.slides, []);
+    assert.deepEqual(result.body.data.slides, [{
+      id: 'mango-chia', label: 'Новинки меню', title: 'Манго Чиа',
+      description: 'Семена чиа, кокосовое молоко, манго и клубника. Порция 173 г — 340 ₽.',
+      href: '/menu', link: 'Посмотреть меню',
+    }]);
     assert.equal(result.body.meta.storage, 'not_configured');
   });
   await t.test('отзывы не подменяют отсутствующие записи пользователя', async () => {
