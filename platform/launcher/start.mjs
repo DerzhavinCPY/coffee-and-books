@@ -35,8 +35,21 @@ export async function launch() {
   const viteConfig = join(root, 'platform/client/vite.config.mjs');
   if (!existsSync(viteConfig)) throw new Error('Файлы интерфейса ещё не готовы: отсутствует конфигурация сборки.');
   if (!dev) await runVite(['build', '--config', viteConfig]);
-  const { startServer } = await import('../server/index.mjs');
-  const app = await startServer();
+  const { startServer, startLocalDatabase } = await import('../server/index.mjs');
+  let localDatabase;
+  const serverOptions = {};
+  if (!process.env.MONGODB_URI?.trim()) {
+    try {
+      localDatabase = await startLocalDatabase();
+      serverOptions.mongoUri = localDatabase.uri;
+      serverOptions.databaseName = process.env.MONGODB_DATABASE?.trim() || localDatabase.databaseName;
+    } catch (error) {
+      console.warn(error.message);
+    }
+  }
+  let app;
+  try { app = await startServer(serverOptions); }
+  catch (error) { await localDatabase?.close(); throw error; }
   const address = app.url ?? 'http://127.0.0.1:3000';
   console.log('Сервер запущен: ' + address);
   try {
@@ -59,7 +72,7 @@ export async function launch() {
     if (closing) return;
     closing = true;
     if (client && !client.killed) client.kill();
-    await app.close();
+    try { await app.close(); } finally { await localDatabase?.close(); }
   }
   process.once('SIGINT', () => { void shutdown(); });
   process.once('SIGTERM', () => { void shutdown(); });

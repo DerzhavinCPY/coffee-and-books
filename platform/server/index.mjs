@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequestHandler } from './application.mjs';
 import { createStorage } from './storage.mjs';
 export { HttpError } from './http.mjs';
+export { startLocalDatabase } from './local-database.mjs';
 export {
   validateFields, nameField, messageField, contactField, phoneField,
   dateField, timeField, guestsField, monthField,

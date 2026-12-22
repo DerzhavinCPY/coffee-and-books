@@ -16,3 +16,4 @@ vendor/
 /platform/client/dist/
 /platform/client/.vite/
 /platform/launcher/.npm-cache/
+/platform/server/runtime/
