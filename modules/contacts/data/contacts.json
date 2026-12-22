@@ -1,0 +1,18 @@
+{
+  "city": "Калуга",
+  "address": "ул. Автозаводская, 15",
+  "phone": "8-956-123-00-05",
+  "email": "KofeiKnigi@mail.ru",
+  "hours": {
+    "weekdays": {
+      "open": "08:00",
+      "close": "19:00"
+    },
+    "weekend": {
+      "open": "08:00",
+      "close": "16:00"
+    }
+  },
+  "socialLinks": [],
+  "mapUrl": null
+}

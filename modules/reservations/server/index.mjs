@@ -1,0 +1,26 @@
+import {
+  validateFields, dateField, timeField, guestsField, nameField, phoneField, monthField,
+} from '../../../platform/server/index.mjs';
+import { confirmBooking } from '../../notifications/server/index.mjs';
+
+export function getCalendar(month) {
+  return { month: monthField(month), days: [], availabilityKnown: false };
+}
+
+export function validateBooking(input) {
+  return validateFields(input, {
+    date: dateField, time: timeField, guests: guestsField, name: nameField, phone: phoneField,
+  });
+}
+
+export async function createBooking(input, storage) {
+  const fields = validateBooking(input);
+  const id = await storage.insert('bookingRequests', {
+    ...fields, createdAt: new Date().toISOString(), status: 'requested',
+  });
+  const { confirmation, recorded } = await confirmBooking(id, fields.phone, storage);
+  return {
+    data: { id, status: 'requested', confirmation },
+    meta: { confirmationTracking: recorded ? 'saved' : 'unavailable' },
+  };
+}
