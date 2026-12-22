@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { API_PATHS, PAGE_PATHS } from '../contracts/index.mjs';
 import { HomePage } from '../../modules/home/client/index.jsx';
 import { MenuPage } from '../../modules/menu/client/index.jsx';
@@ -16,12 +16,25 @@ const navigation = [
 export default function App() {
   const [path, setPath] = useState(window.location.pathname.replace(/\/$/, '') || '/');
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
   const site = useApi(API_PATHS.site);
   useEffect(() => {
     const change = () => { setPath(window.location.pathname.replace(/\/$/, '') || '/'); setMenuOpen(false); window.scrollTo(0, 0); };
     window.addEventListener('popstate', change);
     return () => window.removeEventListener('popstate', change);
   }, []);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const dismiss = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [menuOpen]);
   useEffect(() => {
     const titles = { '/': 'Кофе и Книги', '/menu': 'Меню', '/booking': 'Бронирование', '/events': 'События', '/contacts': 'Контакты' };
     document.title = path === '/' ? 'Кофе и Книги — время для себя' : `${titles[path] || 'Страница не найдена'} — Кофе и Книги`;
@@ -39,7 +52,7 @@ export default function App() {
     <div className="topline"><div className="container"><span>Кофе, книги и время для себя</span>{site.data?.contacts?.city && <span><Icon name="pin" size={13} />{site.data.contacts.city}</span>}</div></div>
     <header className="site-header"><div className="container header-inner">
       <Link href={PAGE_PATHS.home} className="brand" aria-label="Кофе и Книги — на главную"><span className="brand-symbol"><Icon name="book" size={31} /></span><span className="brand-title">Кофе <i>&</i> Книги<small>книжная кофейня</small></span></Link>
-      <button className="menu-toggle" aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(value => !value)}><Icon name={menuOpen ? 'close' : 'menu'} /></button>
+      <button ref={menuButton} className="menu-toggle" aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(value => !value)}><Icon name={menuOpen ? 'close' : 'menu'} /></button>
       <nav id="main-navigation" className={`main-navigation ${menuOpen ? 'is-open' : ''}`} aria-label="Основная навигация">{navigation.map(([href, label]) => <Link key={href} href={href} className={path === href ? 'is-active' : ''} aria-current={path === href ? 'page' : undefined}>{label}</Link>)}<Link href={PAGE_PATHS.booking} className="button button-primary nav-booking"><Icon name="calendar" size={17} />Забронировать столик</Link></nav>
     </div></header>
     <main id="content">{page}</main>

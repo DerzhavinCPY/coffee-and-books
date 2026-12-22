@@ -14,7 +14,10 @@
   .availability-filter select { background: transparent; border: 1px solid #cbd2c1; border-radius: 3px; padding: 10px; font-size: 11px; }
   .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
   .menu-card { background: var(--white); border: 1px solid var(--line); }
-  .menu-card > img, .menu-card-placeholder { aspect-ratio: 1.4; object-fit: cover; width: 100%; }
+  .menu-card-image, .menu-card-placeholder { aspect-ratio: 1.4; width: 100%; }
+  .menu-card-image { position: relative; margin: 0; overflow: hidden; }
+  .menu-card-image > img { width: 100%; height: 100%; object-fit: cover; }
+  .menu-card-image figcaption { position: absolute; bottom: 10px; left: 10px; background: #f7f5eef0; padding: 5px 8px; border-radius: 2px; font-size: 9px; color: #64705e; }
   .menu-card-placeholder { background: #e9ecdf; color: #839378; display: grid; place-items: center; }
   .menu-card-copy { padding: 25px; }
   .menu-card h2 { font-size: 29px; margin-block: 9px 13px; }
