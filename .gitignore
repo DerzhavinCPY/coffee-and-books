@@ -11,3 +11,8 @@ vendor/
 
 # Временные материалы
 /temp/
+
+# Сборка и кеш запуска
+/platform/client/dist/
+/platform/client/.vite/
+/platform/launcher/.npm-cache/
