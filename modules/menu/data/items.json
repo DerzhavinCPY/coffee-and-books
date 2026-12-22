@@ -114,6 +114,25 @@
       "vegan": false,
       "lactoseFree": null,
       "available": null
+    },
+    {
+      "id": "mango-chia",
+      "category": "desserts",
+      "name": "Манго Чиа",
+      "description": "Порция 173 г.",
+      "composition": "Семена чиа, кокосовое молоко, манго, клубника.",
+      "priceRub": 340,
+      "image": null,
+      "vegan": true,
+      "lactoseFree": true,
+      "available": null,
+      "source": {
+        "name": "Royal Rolls",
+        "city": "Ижевск",
+        "url": "https://royal-rolls.com/product/mango-chia/",
+        "checkedAt": "2026-12-22",
+        "dietaryBasis": "published_ingredients"
+      }
     }
   ]
 }
