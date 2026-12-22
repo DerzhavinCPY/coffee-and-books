@@ -1,6 +1,6 @@
 {
   "city": "Калуга",
-  "address": "ул. Автозаводская, 15",
+  "address": "СНТ Мичуринец, 2-я Автозаводская улица, 15",
   "phone": "8-956-123-00-05",
   "email": "KofeiKnigi@mail.ru",
   "hours": {
@@ -14,5 +14,5 @@
     }
   },
   "socialLinks": [],
-  "mapUrl": null
+  "mapUrl": "https://yandex.ru/map-widget/v1/?mode=search&ol=geo&ouri=ymapsbm1%3A%2F%2Fgeo%3Fdata%3DIgoNVJYQQhURh1pC&z=17"
 }

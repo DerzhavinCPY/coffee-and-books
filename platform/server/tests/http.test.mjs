@@ -28,7 +28,11 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
     const result = await request('/api/site');
     assert.equal(result.status, 200);
     assert.equal(result.body.data.contacts.city, 'Калуга');
-    assert.equal(result.body.data.contacts.address, 'ул. Автозаводская, 15');
+    assert.equal(result.body.data.contacts.address, 'СНТ Мичуринец, 2-я Автозаводская улица, 15');
+    const map = new URL(result.body.data.contacts.mapUrl);
+    assert.equal(map.origin, 'https://yandex.ru');
+    assert.equal(map.pathname, '/map-widget/v1/');
+    assert.equal(map.searchParams.get('ouri'), 'ymapsbm1://geo?data=IgoNVJYQQhURh1pC');
     assert.equal(result.body.data.description.length, 3);
     assert.deepEqual(result.body.data.slides, []);
     assert.equal(result.body.meta.storage, 'not_configured');
