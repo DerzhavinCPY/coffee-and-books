@@ -1,0 +1,27 @@
+@layer modules {
+  .events-banner { display: grid; grid-template-columns: 1.2fr 1fr; height: 340px; border-radius: 4px; overflow: hidden; }
+  .events-banner > img { width: 100%; height: 100%; object-fit: cover; object-position: center 63%; }
+  .events-banner > div { display: flex; flex-direction: column; justify-content: center; background: #e9ecdf; padding: 37px 43px; }
+  .events-banner > div > svg { color: #78896b; margin-bottom: 23px; }
+  .events-banner > div > p { font-family: Georgia, serif; font-size: clamp(33px, 3.8vw, 49px); line-height: 1.13; letter-spacing: -.035em; }
+  .events-banner > div > span { margin-top: 23px; color: var(--muted); font-size: 11px; }
+  .event-list { display: grid; gap: 18px; }
+  .event-card { display: grid; grid-template-columns: 92px 1fr; gap: 28px; border: 1px solid var(--line); padding: 28px; background: var(--white); border-radius: 4px; }
+  .event-date { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 8px; color: #79876c; font-size: 11px; text-align: center; line-height: 1.6; border-right: 1px solid var(--line); padding-right: 24px; }
+  .event-date strong { font-family: Georgia, serif; font-size: 35px; font-weight: 400; line-height: 1.2; margin-top: 10px; }
+  .event-date > span { margin-top: 10px; }
+  .event-date strong + span { margin-top: 0; }
+  .event-date small { margin-top: 3px; font-size: 10px; }
+  .event-card-copy .eyebrow { margin-bottom: 12px; font-size: 8px; }
+  .event-card-copy h3 { font-size: 28px; }
+  .event-card-copy > p:not(.eyebrow) { font-size: 12px; color: var(--muted); margin-top: 13px; white-space: pre-line; }
+  .event-details { display: flex; flex-wrap: wrap; gap: 17px; margin-top: 17px; }
+  .event-details > span { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #7a8270; }
+  .event-card .text-link { margin-top: 15px; }
+  .event-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+  .event-photos img { width: 100%; aspect-ratio: 1.3; object-fit: cover; }
+  .event-registration { margin-top: 30px; }
+  .registration-heading { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; margin-bottom: 25px; }
+  .registration-heading .eyebrow { margin-bottom: 10px; }
+  @media (max-width: 640px) { .events-banner { grid-template-columns: 1fr; height: auto; } .events-banner > img { height: 240px; } .events-banner > div { padding: 28px; } .events-banner > div > svg { display: none; } .events-banner > div > p { font-size: 34px; } .event-card { grid-template-columns: 56px 1fr; gap: 17px; padding: 21px 17px; } .event-date { padding-right: 13px; font-size: 9px; } .event-card-copy h3 { font-size: 24px; } .event-photos { grid-template-columns: 1fr 1fr; } }
+}

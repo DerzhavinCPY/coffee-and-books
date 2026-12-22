@@ -1,0 +1,19 @@
+@layer modules {
+  .booking-layout { display: grid; grid-template-columns: 1fr 1.05fr; gap: 65px; padding-top: 0; align-items: start; }
+  .booking-aside-top { padding: 22px 25px 28px; }
+  .booking-aside-top > svg { color: #82916f; margin-bottom: 20px; }
+  .booking-aside-top h2 { font-size: 44px; }
+  .booking-aside-top > p { color: var(--muted); font-size: 12px; margin-top: 20px; max-width: 320px; }
+  .calendar-panel { padding: 28px; background: #eaeede; border: 1px solid #dce1d1; border-radius: 4px; }
+  .calendar-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 25px; }
+  .calendar-heading h3 { font-family: "Segoe UI", sans-serif; font-size: 13px; text-transform: capitalize; }
+  .calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 4px; }
+  .calendar-weekdays { color: #7e8872; font-size: 10px; margin-bottom: 10px; }
+  .calendar-days button, .calendar-days > span { aspect-ratio: 1.15; display: grid; place-items: center; font-size: 12px; border-radius: 3px; }
+  .calendar-days button:hover { background: #d9e1ca; }
+  .calendar-days button.is-selected { color: white; background: var(--green); }
+  .calendar-note { font-size: 10px; line-height: 1.7; color: #718067; border-top: 1px solid #d4ddc6; margin-top: 22px; padding-top: 17px; }
+  .booking-form { margin-top: 14px; }
+  @media (max-width: 860px) { .booking-layout { gap: 28px; } .calendar-panel { padding: 21px 17px; } .booking-aside-top { padding-inline: 0; } .booking-aside-top h2 { font-size: 36px; } .booking-form { padding: 28px; } }
+  @media (max-width: 640px) { .booking-layout { grid-template-columns: 1fr; padding-top: 0; } .booking-aside-top { display: none; } .calendar-panel { padding: 24px; } .booking-form { margin-top: 0; padding: 25px 20px; } }
+}

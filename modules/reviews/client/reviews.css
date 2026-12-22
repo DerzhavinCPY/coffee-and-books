@@ -1,0 +1,14 @@
+@layer modules {
+  .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+  .review-card { padding: 26px 26px 25px; background: #fffefa; border: 1px solid #e2e3d7; border-radius: 3px; }
+  .quote-mark { font-family: Georgia, serif; font-size: 57px; line-height: .8; color: #aab79d; display: block; }
+  .review-card blockquote { margin: 13px 0 25px; font-size: 12px; line-height: 1.85; color: #686e61; }
+  .review-person { border-top: 1px solid #e4e6dc; padding-top: 19px; display: flex; align-items: center; gap: 11px; font-size: 12px; }
+  .review-avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; background: #e9ecdf; border-radius: 50%; font-family: Georgia, serif; font-size: 17px; }
+  .review-form-layout { display: grid; grid-template-columns: .8fr 1fr; gap: 90px; border-top: 1px solid var(--line); padding-top: 48px; margin-top: 48px; }
+  .review-form-layout h3 { font-size: 37px; }
+  .review-form-layout > div > p:last-child { margin-top: 20px; font-size: 12px; color: var(--muted); max-width: 260px; }
+  .review-form .button { margin-top: 3px; }
+  @media (max-width: 860px) { .reviews-grid { grid-template-columns: 1fr; } .review-card { padding: 24px; } .review-form-layout { gap: 35px; } }
+  @media (max-width: 540px) { .review-form-layout { grid-template-columns: 1fr; gap: 28px; } .review-form-layout h3 { font-size: 33px; } }
+}
