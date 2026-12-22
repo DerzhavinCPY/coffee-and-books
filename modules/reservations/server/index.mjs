@@ -16,11 +16,11 @@ export function validateBooking(input) {
 export async function createBooking(input, storage, adapter) {
   const fields = validateBooking(input);
   const id = await storage.insert('bookingRequests', {
-    ...fields, createdAt: new Date().toISOString(), status: 'requested',
+    ...fields, createdAt: new Date().toISOString(), status: 'confirmed',
   });
   const { confirmation, recorded } = await confirmBooking(id, fields, storage, adapter);
   return {
-    data: { id, status: 'requested', confirmation },
+    data: { id, status: 'confirmed', confirmation },
     meta: { confirmationTracking: recorded ? 'saved' : 'unavailable' },
   };
 }

@@ -37,10 +37,10 @@ test('email проверяет единственный адрес, структ
   ]) assert.throws(() => emailField(value));
 });
 
-test('заявка сохраняет email и остальные поля до вызова подтверждения', async () => {
+test('новая бронь автоматически подтверждается и сохраняется до отправки письма', async () => {
   const writes = [];
   let delivered;
-  const result = await createBooking({ ...fields, extra: true }, {
+  const result = await createBooking({ ...fields, extra: true, status: 'requested' }, {
     async insert(collection, document) {
       writes.push({ collection, document });
       return collection === 'bookingRequests' ? 'saved-booking-id' : 'attempt-id';
@@ -55,11 +55,11 @@ test('заявка сохраняет email и остальные поля до 
   });
   assert.deepEqual(delivered, { ...fields, bookingId: 'saved-booking-id' });
   assert.equal(writes[0].document.extra, undefined);
-  assert.equal(writes[0].document.status, 'requested');
+  assert.equal(writes[0].document.status, 'confirmed');
   assert.ok(Number.isFinite(Date.parse(writes[0].document.createdAt)));
   assert.equal(writes[1].collection, 'notificationAttempts');
   assert.deepEqual(result, {
-    data: { id: 'saved-booking-id', status: 'requested', confirmation: { status: 'sent' } },
+    data: { id: 'saved-booking-id', status: 'confirmed', confirmation: { status: 'sent' } },
     meta: { confirmationTracking: 'saved' },
   });
 });
@@ -75,14 +75,15 @@ test('ошибка сохранения и неверный email не вызы�
   assert.equal(sent, 0);
 });
 
-test('сбой подтверждения сохраняет статус requested у уже сохранённой заявки', async () => {
+test('сбой SMTP не отменяет подтверждённую бронь', async () => {
   const writes = [];
   const result = await createBooking(fields, {
     async insert(collection, document) { writes.push({ collection, document }); return 'saved-id'; },
   }, { async confirm() { throw new Error('SMTP недоступен'); } });
-  assert.equal(result.data.status, 'requested');
+  assert.equal(result.data.status, 'confirmed');
   assert.equal(result.data.confirmation.status, 'failed');
   assert.equal(writes[0].document.email, fields.email);
+  assert.equal(writes[0].document.status, 'confirmed');
   assert.equal(writes[1].document.status, 'failed');
 });
 test('календарь не назначает доступность при неизвестной вместимости', () => {

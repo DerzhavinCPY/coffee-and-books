@@ -140,10 +140,18 @@ test('настоящая MongoDB: отзыв, бронь, обращение и 
   assert.equal(publicReview?.text, storedReview.text);
   assert.equal(Object.hasOwn(publicReview, 'integrationTestRun'), false);
 
+  const legacyBooking = {
+    _id: new ObjectId(), name: runName, email: 'legacy@example.test', phone: '+79990000000',
+    date: '2099-01-01', time: '12:00', guests: 2, status: 'requested',
+    createdAt: '2026-01-01T10:00:00.000Z', integrationTestRun: runId,
+  };
+  await database.collection('bookingRequests').insertOne(legacyBooking);
+  remember('bookingRequests', legacyBooking._id.toString(), { name: runName });
+
   const booking = await post('/api/bookings', {
     name: runName, phone: '+79990000000', email: 'integration@example.test', date: '2099-01-02', time: '12:00', guests: 2,
   });
-  assert.equal(booking.data.status, 'requested');
+  assert.equal(booking.data.status, 'confirmed');
   assert.equal(booking.data.confirmation.status, 'not_configured');
   assert.equal(booking.meta.confirmationTracking, 'saved');
   const storedBooking = await mark('bookingRequests', booking.data.id, { name: runName });
@@ -151,7 +159,9 @@ test('настоящая MongoDB: отзыв, бронь, обращение и 
   assert.equal(storedBooking.email, 'integration@example.test');
   assert.equal(storedBooking.date, '2099-01-02');
   assert.equal(storedBooking.time, '12:00');
-  assert.equal(storedBooking.status, 'requested');
+  assert.equal(storedBooking.status, 'confirmed');
+  const unchangedLegacyBooking = await database.collection('bookingRequests').findOne({ _id: legacyBooking._id });
+  assert.deepEqual(unchangedLegacyBooking, legacyBooking);
   const attempts = await database.collection('notificationAttempts').find({ bookingId: booking.data.id }).toArray();
   assert.equal(attempts.length, 1);
   const attempt = await mark('notificationAttempts', attempts[0]._id.toString(), { bookingId: booking.data.id });

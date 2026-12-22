@@ -14,10 +14,10 @@ test('Календарь учитывает понедельник, високо
   assert.deepEqual(calendarCells('2026-13'), []);
 });
 
-test('Статус отправки письма не обещает доставку или свободный столик', () => {
-  assert.match(confirmationMessage('sent'), /Письмо о получении заявки отправлено/);
-  assert.match(confirmationMessage('sent'), /не гарантирует доставку письма или наличие свободного столика/);
-  assert.match(confirmationMessage('not_configured'), /недоступно/);
+test('Статус отправки письма не обещает его доставку', () => {
+  assert.match(confirmationMessage('sent'), /Письмо с подтверждением бронирования отправлено/);
+  assert.match(confirmationMessage('sent'), /не гарантирует доставку письма/);
+  assert.match(confirmationMessage('not_configured'), /недоступна/);
   assert.match(confirmationMessage('failed'), /не удалось/);
   assert.match(confirmationMessage('pending'), /ожидает/);
   assert.match(confirmationMessage(undefined), /неизвестен/);
@@ -39,12 +39,25 @@ test('Годы до 100 сохраняют век при сдвиге месяц
 });
 
 test('Сбой записи статуса подтверждения явно отражается даже при статусе sent', () => {
-  const result = { status: 'requested', confirmation: { status: 'sent' } };
+  const result = { status: 'confirmed', confirmation: { status: 'sent' } };
   const feedback = bookingFeedback(result, { confirmationTracking: 'unavailable' });
   assert.equal(feedback.warning, true);
-  assert.match(feedback.message, /записать статус подтверждения не удалось/);
+  assert.match(feedback.message, /^Бронирование подтверждено\./);
+  assert.match(feedback.message, /Записать статус отправки письма не удалось/);
   assert.match(feedback.message, /Доставка письма не подтверждена/);
-  assert.doesNotMatch(feedback.message, /Письмо о получении заявки отправлено/);
+  assert.doesNotMatch(feedback.message, /Письмо с подтверждением бронирования отправлено/);
   assert.equal(bookingFeedback(result, { confirmationTracking: 'saved' }).warning, false);
   assert.equal(bookingFeedback(null, null), null);
+});
+
+test('Подтверждённая бронь сохраняет смысл при любом статусе письма, старая заявка не становится бронью', () => {
+  for (const status of ['sent', 'failed', 'pending', 'not_configured', undefined]) {
+    const feedback = bookingFeedback({ status: 'confirmed', confirmation: { status } });
+    assert.match(feedback.message, /^Бронирование подтверждено\./);
+    assert.doesNotMatch(feedback.message, /ручн|свободного столика|отдельного подтверждения/);
+  }
+  const oldRequest = bookingFeedback({ status: 'requested', confirmation: { status: 'not_configured' } });
+  assert.match(oldRequest.message, /^Заявка на бронирование сохранена\./);
+  assert.doesNotMatch(oldRequest.message, /Бронирование подтверждено/);
+  assert.equal(bookingFeedback({ status: 'saved' }), null);
 });

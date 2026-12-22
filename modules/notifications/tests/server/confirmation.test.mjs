@@ -82,8 +82,10 @@ test('письмо одному посетителю содержит данны
   for (const value of [booking.bookingId, booking.name, booking.date, booking.time, String(booking.guests)]) {
     assert.ok(message.text.includes(value));
   }
-  assert.match(message.text, /получили вашу заявку/);
-  assert.match(message.text, /Бронирование столика пока не подтверждено/);
+  assert.match(message.subject, /Бронирование подтверждено/);
+  assert.match(message.text, /Ваше бронирование подтверждено/);
+  assert.match(message.text, /Номер брони:/);
+  assert.doesNotMatch(message.text, /пока не подтверждено|ручного подтверждения|получили вашу заявку/);
   assert.equal(message.html, undefined);
 });
 

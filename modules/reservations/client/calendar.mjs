@@ -18,21 +18,22 @@ export function shiftMonth(month, step) {
 }
 
 export function bookingFeedback(result, meta) {
-  if (result?.status !== 'requested') return null;
+  if (!['confirmed', 'requested'].includes(result?.status)) return null;
+  const bookingMessage = result.status === 'confirmed' ? 'Бронирование подтверждено.' : 'Заявка на бронирование сохранена.';
   if (meta?.confirmationTracking === 'unavailable') {
     return {
       warning: true,
-      message: 'Заявка на бронирование сохранена, но записать статус подтверждения не удалось. Доставка письма не подтверждена.',
+      message: `${bookingMessage} Записать статус отправки письма не удалось. Доставка письма не подтверждена.`,
     };
   }
-  return { warning: false, message: `Заявка на бронирование сохранена. ${confirmationMessage(result.confirmation?.status)}` };
+  return { warning: false, message: `${bookingMessage} ${confirmationMessage(result.confirmation?.status)}` };
 }
 
 export function confirmationMessage(status) {
   return {
-    not_configured: 'Автоматическое подтверждение по электронной почте пока недоступно.',
+    not_configured: 'Отправка подтверждения по электронной почте пока недоступна.',
     pending: 'Письмо с подтверждением ожидает отправки.',
-    sent: 'Письмо о получении заявки отправлено. Это не гарантирует доставку письма или наличие свободного столика.',
+    sent: 'Письмо с подтверждением бронирования отправлено. Отправка не гарантирует доставку письма.',
     failed: 'Письмо с подтверждением отправить не удалось.',
   }[status] || 'Статус отправки письма пока неизвестен.';
 }
