@@ -1,0 +1,119 @@
+{
+  "source": {
+    "name": "Белотурка",
+    "city": "Ижевск",
+    "url": "https://beloturkaudm.ru/menucat/",
+    "checkedAt": "2026-12-22",
+    "dietaryBasis": "published_ingredients"
+  },
+  "items": [
+    {
+      "id": "espresso",
+      "category": "coffee",
+      "name": "Эспрессо",
+      "description": "Порция 40 мл.",
+      "composition": "Кофе арабика из Бразилии.",
+      "priceRub": 179,
+      "image": null,
+      "vegan": true,
+      "lactoseFree": true,
+      "available": null
+    },
+    {
+      "id": "americano",
+      "category": "coffee",
+      "name": "Американо",
+      "description": "Чёрный кофе с водой.",
+      "composition": "Бразильская арабика, вода.",
+      "priceRub": 209,
+      "image": null,
+      "vegan": true,
+      "lactoseFree": true,
+      "available": null
+    },
+    {
+      "id": "cappuccino",
+      "category": "coffee",
+      "name": "Капучино",
+      "description": "Кофейный напиток с молоком.",
+      "composition": "Арабика из Бразилии и молоко.",
+      "priceRub": 259,
+      "image": null,
+      "vegan": false,
+      "lactoseFree": false,
+      "available": null
+    },
+    {
+      "id": "latte",
+      "category": "coffee",
+      "name": "Латте",
+      "description": "Кофейный напиток с молоком.",
+      "composition": "Молоко, бразильская арабика.",
+      "priceRub": 289,
+      "image": null,
+      "vegan": false,
+      "lactoseFree": false,
+      "available": null
+    },
+    {
+      "id": "vanilla-raf",
+      "category": "coffee",
+      "name": "Ванильный раф",
+      "description": "Порция 300 мл.",
+      "composition": "Кофе арабика из Бразилии, сливки, сироп ванили.",
+      "priceRub": 318,
+      "image": null,
+      "vegan": false,
+      "lactoseFree": false,
+      "available": null
+    },
+    {
+      "id": "san-sebastian",
+      "category": "desserts",
+      "name": "Чизкейк «Сан-Себастьян»",
+      "description": "Порция 150 г.",
+      "composition": "Творожный сыр, сливки, яйцо, сахар, ванилин и крахмал.",
+      "priceRub": 296,
+      "image": null,
+      "vegan": false,
+      "lactoseFree": false,
+      "available": null
+    },
+    {
+      "id": "panna-cotta",
+      "category": "desserts",
+      "name": "Панна-котта",
+      "description": "Порция 120 г.",
+      "composition": "Сливки, агар-агар, ваниль и сахар.",
+      "priceRub": 219,
+      "image": null,
+      "vegan": false,
+      "lactoseFree": false,
+      "available": null
+    },
+    {
+      "id": "vanilla-choux",
+      "category": "desserts",
+      "name": "Шу ванильный",
+      "description": "Порция 60 г.",
+      "composition": "Мука, сгущённое молоко, сливки, молоко, сливочное масло, крахмал, ванилин и сахар.",
+      "priceRub": 138,
+      "image": null,
+      "vegan": false,
+      "lactoseFree": false,
+      "available": null
+    },
+    {
+      "id": "chia-mango",
+      "category": "desserts",
+      "name": "Чиа-манго",
+      "description": "Порция 160 г.",
+      "composition": "Кокосовое молоко, чиа, манго и мёд.",
+      "priceRub": 269,
+      "image": null,
+      "vegan": false,
+      "lactoseFree": null,
+      "available": null
+    }
+  ]
+}

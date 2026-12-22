@@ -38,10 +38,10 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
     assert.deepEqual(result.body.data.items.map(item => item.name), ['Марина', 'Ольга', 'Сергей']);
     assert.ok(result.body.data.items.every(item => item.createdAt === null));
   });
-  await t.test('нет выдуманного меню, дат или мест в календаре', async () => {
+  await t.test('проверенное меню и отсутствие выдуманных дат или мест', async () => {
     const menu = await request('/api/menu');
-    assert.deepEqual(menu.body.data.items, []);
-    assert.deepEqual(menu.body.data.availabilityFilters, []);
+    assert.equal(menu.body.data.items.find(item => item.id === 'espresso').priceRub, 179);
+    assert.deepEqual(menu.body.data.availabilityFilters.map(item => item.id), ['vegan', 'lactose-free']);
     const events = await request('/api/events');
     assert.equal(events.body.data.undated.length, 8);
     assert.ok(events.body.data.undated.every(item => item.date === null && item.registrationOpen === false));
