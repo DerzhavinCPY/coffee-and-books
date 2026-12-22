@@ -1,90 +1,52 @@
 [
   {
-    "id": "lena-sokol",
+    "id": "author-evening-2026-12-24",
     "type": "author-meeting",
-    "title": "Творческая встреча с Леной Сокол",
-    "description": "Дата: 18 октября, 11:30\nМесто: Библиотека им. Н.А. Некрасова\nТема: «Как стать автором молодежных бестселлеров»\nФормат: Открытая беседа с автором",
-    "date": null,
-    "time": "11:30",
-    "venue": "Библиотека им. Н.А. Некрасова",
-    "registrationOpen": false,
+    "title": "Встреча с автором",
+    "description": "Разговор о книгах и писательском творчестве.",
+    "date": "2026-12-24",
+    "time": "17:00",
+    "venue": "Кофейня «Кофе и Книги», Калуга, СНТ Мичуринец, 2-я Автозаводская улица, 15",
+    "registrationOpen": true,
     "photos": []
   },
   {
-    "id": "asya-lavrinovich",
-    "type": "author-meeting",
-    "title": "Встреча с Асей Лавринович",
-    "description": "Дата: 18 октября, 13:00\nМесто: Библиотека им. Н.А. Некрасова\nТема: «О том, как писать истории о первой любви»\nВажно: Требуется предварительная регистрация",
-    "date": null,
-    "time": "13:00",
-    "venue": "Библиотека им. Н.А. Некрасова",
-    "registrationOpen": false,
+    "id": "book-club-2026-12-25",
+    "type": "book-club",
+    "title": "Книжный клуб",
+    "description": "Обсуждение книг и обмен читательскими впечатлениями.",
+    "date": "2026-12-25",
+    "time": "17:00",
+    "venue": "Кофейня «Кофе и Книги», Калуга, СНТ Мичуринец, 2-я Автозаводская улица, 15",
+    "registrationOpen": true,
     "photos": []
   },
   {
-    "id": "ksenia-gorbunova",
-    "type": "author-meeting",
-    "title": "Беседа с Ксенией Горбуновой",
-    "description": "Дата: 18 октября, 13:00\nМесто: ЦМДБ им. М. Горького\nТема: «Где рождаются добрые истории»",
-    "date": null,
-    "time": "13:00",
-    "venue": "ЦМДБ им. М. Горького",
-    "registrationOpen": false,
-    "photos": []
-  },
-  {
-    "id": "autumn-bookmark",
+    "id": "bookmark-workshop-2026-12-26",
     "type": "workshop",
-    "title": "Мастер-класс «Осенняя закладка для книг»",
-    "description": "Время: 18 октября, 18:00\nОрганизатор: «Арт-мастерская»",
-    "date": null,
-    "time": "18:00",
-    "venue": null,
-    "registrationOpen": false,
+    "title": "Мастер-класс по закладкам",
+    "description": "Создание закладок для книг.",
+    "date": "2026-12-26",
+    "time": "14:00",
+    "venue": "Кофейня «Кофе и Книги», Калуга, СНТ Мичуринец, 2-я Автозаводская улица, 15",
+    "registrationOpen": true,
     "photos": []
   },
   {
-    "id": "quill-pen",
-    "type": "workshop",
-    "title": "Мастер-класс «Ручка-перо»",
-    "description": "Дата: 19 октября, 14:30\nМесто: Библиотека им. Н.А. Некрасова",
-    "date": null,
-    "time": "14:30",
-    "venue": "Библиотека им. Н.А. Некрасова",
-    "registrationOpen": false,
-    "photos": []
-  },
-  {
-    "id": "hedgehog",
-    "type": "workshop",
-    "title": "Мастер-класс «Ёжик идет в гости»",
-    "description": "Дата: 19 октября, 11:00\nВажно: Необходима предварительная регистрация",
-    "date": null,
-    "time": "11:00",
-    "venue": null,
-    "registrationOpen": false,
-    "photos": []
-  },
-  {
-    "id": "acting-characters",
+    "id": "readers-meeting-2026-12-19",
     "type": "literary",
-    "title": "Презентация альманаха «Действующие лица»",
-    "description": "Дата: 18 октября, 14:30\nВедущая: Писательница Евгения Некрасова",
-    "date": null,
-    "time": "14:30",
-    "venue": null,
+    "title": "Встреча читателей",
+    "description": "Разговор о книгах и обмен впечатлениями от чтения.",
+    "date": "2026-12-19",
+    "time": "14:00",
+    "venue": "Кофейня «Кофе и Книги», Калуга, СНТ Мичуринец, 2-я Автозаводская улица, 15",
     "registrationOpen": false,
-    "photos": []
-  },
-  {
-    "id": "literary-festival",
-    "type": "literary",
-    "title": "Литературный праздник",
-    "description": "Место: ЦМДБ им. М. Горького\nВремя: 15:00\nПрограмма: Подведение итогов конкурса, награждение победителей",
-    "date": null,
-    "time": "15:00",
-    "venue": "ЦМДБ им. М. Горького",
-    "registrationOpen": false,
-    "photos": []
+    "photos": [
+      {
+        "asset": "literary-meeting",
+        "alt": "Книжная встреча",
+        "caption": "Фотоиллюстрация"
+      }
+    ]
   }
 ]

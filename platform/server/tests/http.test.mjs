@@ -34,11 +34,28 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
     assert.equal(map.pathname, '/map-widget/v1/');
     assert.equal(map.searchParams.get('ouri'), 'ymapsbm1://geo?data=IgoNVJYQQhURh1pC');
     assert.equal(result.body.data.description.length, 3);
-    assert.deepEqual(result.body.data.slides, [{
+    assert.deepEqual(result.body.data.slides.slice(0, 2), [{
       id: 'mango-chia', label: 'Новинки меню', title: 'Манго Чиа',
       description: 'Семена чиа, кокосовое молоко, манго и клубника. Порция 173 г — 340 ₽.',
       href: '/menu', link: 'Посмотреть меню',
+    }, {
+      id: 'coffee-discount-2026-12', label: 'Акции', title: 'Скидка 10% на кофе до 31.12.2026',
+      description: 'Скидка на кофе до 31 декабря 2026 года.', href: '/menu', link: 'Посмотреть меню',
     }]);
+    const program = await request('/api/events');
+    const nextEvent = program.body.data.upcoming[0];
+    const eventSlides = result.body.data.slides.filter(slide => slide.label === 'События');
+    assert.equal(eventSlides.length, nextEvent ? 1 : 0);
+    if (nextEvent) {
+      assert.deepEqual(eventSlides[0], {
+        id: 'event-' + nextEvent.id, label: 'События', title: nextEvent.title,
+        description: [nextEvent.date.split('-').reverse().join('.'), nextEvent.time, nextEvent.description]
+          .filter(Boolean).join(' · '),
+        href: '/events', link: 'Посмотреть события',
+      });
+    }
+    result.body.data.slides[0].title = 'Изменённая новинка';
+    assert.equal((await request('/api/site')).body.data.slides[0].title, 'Манго Чиа');
     assert.equal(result.body.meta.storage, 'not_configured');
   });
   await t.test('отзывы не подменяют отсутствующие записи пользователя', async () => {
@@ -46,13 +63,18 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
     assert.deepEqual(result.body.data.items.map(item => item.name), ['Марина', 'Ольга', 'Сергей']);
     assert.ok(result.body.data.items.every(item => item.createdAt === null));
   });
-  await t.test('проверенное меню и отсутствие выдуманных дат или мест', async () => {
+  await t.test('проверенное меню, согласованная программа и неизвестная вместимость', async () => {
     const menu = await request('/api/menu');
     assert.equal(menu.body.data.items.find(item => item.id === 'espresso').priceRub, 179);
     assert.deepEqual(menu.body.data.availabilityFilters.map(item => item.id), ['vegan', 'lactose-free']);
     const events = await request('/api/events');
-    assert.equal(events.body.data.undated.length, 8);
-    assert.ok(events.body.data.undated.every(item => item.date === null && item.registrationOpen === false));
+    assert.equal(events.body.data.undated.length, 0);
+    const program = Object.values(events.body.data).flat();
+    assert.equal(program.length, 4);
+    assert.equal(program.filter(item => item.registrationOpen).length, 3);
+    assert.deepEqual(program.find(item => item.id === 'readers-meeting-2026-12-19').photos, [{
+      asset: 'literary-meeting', alt: 'Книжная встреча', caption: 'Фотоиллюстрация',
+    }]);
     const calendar = await request('/api/bookings/calendar?month=2026-12');
     assert.deepEqual(calendar.body.data, { month: '2026-12', days: [], availabilityKnown: false });
   });
@@ -61,6 +83,7 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
       ['/api/reviews', { name: 'Посетитель', text: 'Текст отзыва' }],
       ['/api/feedback', { name: 'Посетитель', contact: 'visitor@example.test', message: 'Вопрос' }],
       ['/api/bookings', { name: 'Посетитель', phone: '+79990000000', email: 'visitor@example.test', guests: 2, date: '2027-01-03', time: '12:00' }],
+      ['/api/events/author-evening-2026-12-24/registrations', { name: 'Посетитель', phone: '+79990000000' }],
     ];
     for (const [pathname, body] of bodies) {
       const result = await post(pathname, body);
@@ -72,7 +95,7 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
     assert.equal(reviews.body.data.items.length, 3);
   });
   await t.test('ошибки полей проверяются до обращения к базе', async () => {
-    for (const pathname of ['/api/reviews', '/api/feedback', '/api/bookings', '/api/events/lena-sokol/registrations']) {
+    for (const pathname of ['/api/reviews', '/api/feedback', '/api/bookings', '/api/events/author-evening-2026-12-24/registrations']) {
       const result = await post(pathname, {});
       assert.equal(result.status, 422);
       assert.ok(result.body.error.fields.name);
@@ -81,7 +104,7 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
   await t.test('отсутствующее событие и закрытая регистрация различаются', async () => {
     const body = { name: 'Посетитель', phone: '+79990000000' };
     assert.equal((await post('/api/events/unknown/registrations', body)).status, 404);
-    assert.equal((await post('/api/events/lena-sokol/registrations', body)).status, 409);
+    assert.equal((await post('/api/events/readers-meeting-2026-12-19/registrations', body)).status, 409);
   });
   await t.test('email брони обязателен и проверяется до записи или SMTP', async () => {
     const input = { name: 'Посетитель', phone: '+79990000000', guests: 2, date: '2027-01-03', time: '12:00' };

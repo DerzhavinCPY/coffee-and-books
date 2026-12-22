@@ -89,14 +89,26 @@ test('день Калуги определяется по Europe/Moscow на г�
   assert.throws(() => eventCalendarDate('2026-12-22'), TypeError);
 });
 
-test('восемь исходных анонсов сохраняют тексты, неопределённые даты и закрытую регистрацию', () => {
-  const grouped = getEvents();
-  assert.deepEqual(grouped.upcoming, []);
-  assert.deepEqual(grouped.past, []);
-  assert.equal(grouped.undated.length, 8);
-  assert.deepEqual(grouped.undated, sourceEvents);
-  assert.ok(grouped.undated.every(event => event.date === null && !event.registrationOpen && event.photos.length === 0));
-  grouped.undated[0].description = 'Изменённый текст';
-  grouped.undated[0].photos.push('/events/report.webp');
-  assert.deepEqual(getEvents().undated, sourceEvents);
+test('согласованная программа разделяет три будущих события и архив с фотоиллюстрацией', () => {
+  const grouped = groupEvents(sourceEvents, '2026-12-22');
+  assert.deepEqual(grouped.upcoming.map(event => [event.id, event.type, event.date, event.time]), [
+    ['author-evening-2026-12-24', 'author-meeting', '2026-12-24', '17:00'],
+    ['book-club-2026-12-25', 'book-club', '2026-12-25', '17:00'],
+    ['bookmark-workshop-2026-12-26', 'workshop', '2026-12-26', '14:00'],
+  ]);
+  assert.ok(grouped.upcoming.every(event => event.registrationOpen && event.photos.length === 0));
+  assert.deepEqual(grouped.undated, []);
+  assert.equal(grouped.past.length, 1);
+  assert.equal(grouped.past[0].id, 'readers-meeting-2026-12-19');
+  assert.equal(grouped.past[0].registrationOpen, false);
+  assert.deepEqual(grouped.past[0].photos, [{
+    asset: 'literary-meeting', alt: 'Книжная встреча', caption: 'Фотоиллюстрация',
+  }]);
+  grouped.upcoming[0].description = 'Изменённый текст';
+  grouped.past[0].photos[0].caption = 'Изменённая подпись';
+  const actual = Object.values(getEvents()).flat();
+  assert.equal(actual.length, 4);
+  for (const original of sourceEvents) {
+    assert.deepEqual(actual.find(event => event.id === original.id), original);
+  }
 });

@@ -30,7 +30,7 @@ test('защита отдельной тестовой базы проверяе
 const mongoUri = process.env.TEST_MONGODB_URI?.trim();
 const databaseName = process.env.TEST_MONGODB_DATABASE?.trim();
 
-test('настоящая MongoDB: отзыв, бронь, обращение и состояние подтверждения', {
+test('настоящая MongoDB: отзыв, бронь, обращение, регистрация и состояние подтверждения', {
   skip: mongoUri && databaseName ? false : 'Нужны отдельные TEST_MONGODB_URI и TEST_MONGODB_DATABASE.',
   timeout: 45000,
 }, async t => {
@@ -71,7 +71,7 @@ test('настоящая MongoDB: отзыв, бронь, обращение и 
     catch { failures.push('Не удалось закрыть тестовый HTTP-сервер.'); }
     if (database) {
       try {
-        for (const collection of ['reviews', 'bookingRequests', 'feedback']) {
+        for (const collection of ['reviews', 'bookingRequests', 'feedback', 'eventRegistrations']) {
           const records = await database.collection(collection).find(
             { name: runName }, { projection: { _id: 1 } },
           ).toArray();
@@ -175,4 +175,21 @@ test('настоящая MongoDB: отзыв, бронь, обращение и 
   const storedFeedback = await mark('feedback', feedback.data.id, { name: runName });
   assert.equal(storedFeedback.contact, 'integration@example.test');
   assert.equal(storedFeedback.message, 'Вопрос проверки ' + runId);
+
+  const registration = await post('/api/events/author-evening-2026-12-24/registrations', {
+    name: runName, phone: '+79990000000',
+  });
+  assert.equal(registration.data.status, 'saved');
+  const storedRegistration = await mark('eventRegistrations', registration.data.id, { name: runName });
+  assert.equal(storedRegistration.eventId, 'author-evening-2026-12-24');
+  assert.equal(storedRegistration.phone, '+79990000000');
+  assert.ok(Number.isFinite(Date.parse(storedRegistration.createdAt)));
+  const closed = await fetch(running.url + '/api/events/readers-meeting-2026-12-19/registrations', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: runName, phone: '+79990000000' }),
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(closed.status, 409);
+  assert.equal((await closed.json()).error.code, 'REGISTRATION_CLOSED');
+  assert.equal(await database.collection('eventRegistrations').countDocuments({ name: runName }), 1);
 });

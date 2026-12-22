@@ -6,7 +6,15 @@ import { EmptyState, FormField, FormResult, Icon, LoadState, PageHeading, Sectio
 import meeting from '../assets/literary-meeting.webp';
 import './events.css';
 
-const eventTypeLabels = { 'author-meeting': 'Встреча с автором', workshop: 'Мастер-класс', literary: 'Литературное событие' };
+const eventTypeLabels = { 'author-meeting': 'Встреча с автором', 'book-club': 'Книжный клуб', workshop: 'Мастер-класс', literary: 'Литературное событие' };
+
+function EventPhotos({ photos = [], title }) {
+  const images = photos.map(photo => {
+    const url = safeUrl(typeof photo === 'string' ? photo : photo?.asset === 'literary-meeting' ? meeting : photo?.url);
+    return url ? { url, alt: photo?.alt || `Фотоотчёт: ${title}`, caption: photo?.caption } : null;
+  }).filter(Boolean);
+  return images.length ? <div className="event-photos">{images.map((photo, i) => <figure key={i}><img src={photo.url} alt={photo.alt} loading="lazy" />{photo.caption && <figcaption>{photo.caption}</figcaption>}</figure>)}</div> : null;
+}
 
 function EventRegistration({ event, close }) {
   const submission = useSubmission();
@@ -20,7 +28,7 @@ function EventRegistration({ event, close }) {
 
 function EventCard({ event, upcoming, register }) {
   const date = event.date && /^\d{4}-\d{2}-\d{2}$/.test(event.date) ? new Date(`${event.date}T12:00:00Z`) : null;
-  return <article className="event-card"><div className="event-date"><Icon name="calendar" size={22} />{date && !Number.isNaN(date.valueOf()) ? <><strong>{new Intl.DateTimeFormat('ru-RU', { day: 'numeric', timeZone: 'UTC' }).format(date)}</strong><span>{new Intl.DateTimeFormat('ru-RU', { month: 'long', timeZone: 'UTC' }).format(date)}</span><small>{date.getUTCFullYear()}</small></> : <span>Дата<br />уточняется</span>}</div><div className="event-card-copy">{event.type && <p className="eyebrow">{eventTypeLabels[event.type] || 'Литературное событие'}</p>}<h3>{event.title}</h3>{event.description && <p>{event.description}</p>}<div className="event-details">{event.time && <span><Icon name="clock" size={15} />{event.time}</span>}{event.venue && <span><Icon name="pin" size={15} />{event.venue}</span>}</div>{upcoming && event.registrationOpen && <button className="text-link" onClick={() => register(event)}>Зарегистрироваться <Icon size={17} /></button>}{(event.photos || []).filter(photo => safeUrl(typeof photo === 'string' ? photo : photo.url)).length > 0 && <div className="event-photos">{event.photos.map((photo, i) => { const url = safeUrl(typeof photo === 'string' ? photo : photo.url); return url ? <img key={i} src={url} alt={typeof photo === 'object' && photo.alt ? photo.alt : `Фотоотчёт: ${event.title}`} loading="lazy" /> : null; })}</div>}</div></article>;
+  return <article className="event-card"><div className="event-date"><Icon name="calendar" size={22} />{date && !Number.isNaN(date.valueOf()) ? <><strong>{new Intl.DateTimeFormat('ru-RU', { day: 'numeric', timeZone: 'UTC' }).format(date)}</strong><span>{new Intl.DateTimeFormat('ru-RU', { month: 'long', timeZone: 'UTC' }).format(date)}</span><small>{date.getUTCFullYear()}</small></> : <span>Дата<br />уточняется</span>}</div><div className="event-card-copy">{event.type && <p className="eyebrow">{eventTypeLabels[event.type] || 'Литературное событие'}</p>}<h3>{event.title}</h3>{event.description && <p>{event.description}</p>}<div className="event-details">{event.time && <span><Icon name="clock" size={15} />{event.time}</span>}{event.venue && <span><Icon name="pin" size={15} />{event.venue}</span>}</div>{upcoming && event.registrationOpen && <button className="text-link" onClick={() => register(event)}>Зарегистрироваться <Icon size={17} /></button>}<EventPhotos photos={event.photos || []} title={event.title} /></div></article>;
 }
 
 export function EventsPage() {
