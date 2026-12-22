@@ -6,16 +6,67 @@ import { spawn } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(join(root, 'package.json'));
+const dependencies = ['react', 'react-dom', 'vite', 'mongodb', 'nodemailer'];
 
-export function checkEnvironment() {
-  const [major, minor] = process.versions.node.split('.').map(Number);
-  if (major < 22 || (major === 22 && minor < 24)) {
+export function checkEnvironment({ nodeVersion = process.versions.node, resolveDependency = name => require.resolve(name) } = {}) {
+  const [major, minor] = nodeVersion.split('.').map(Number);
+  if (!Number.isInteger(major) || !Number.isInteger(minor) || major < 22 || (major === 22 && minor < 24)) {
     throw new Error('Для запуска нужен Node.js версии 22.24 или новее.');
   }
-  for (const name of ['react', 'react-dom', 'vite', 'mongodb']) {
-    try { require.resolve(name); }
-    catch { throw new Error('Не установлены зависимости проекта. Выполните npm ci в папке приложения.'); }
+  return dependencies.filter(name => {
+    try { resolveDependency(name); return false; }
+    catch { return true; }
+  });
+}
+
+function runCommand(command, args, options = {}, spawnProcess = spawn) {
+  return new Promise((resolveRun, rejectRun) => {
+    const child = spawnProcess(command, args, { cwd: root, stdio: 'inherit', windowsHide: true, shell: false, ...options });
+    child.once('error', rejectRun);
+    child.once('close', code => code === 0 ? resolveRun() : rejectRun(new Error('Процесс завершился с кодом ' + code + '.')));
+  });
+}
+
+export async function installDependencies({ spawnProcess = spawn, platform = process.platform, fileExists = existsSync } = {}) {
+  if (!fileExists(join(root, 'package-lock.json'))) throw new Error('Не найден package-lock.json. Установка зависимостей отменена.');
+  const args = ['ci', '--include=dev', '--cache', join(root, 'platform/launcher/.npm-cache')];
+  const npmCli = join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
+  try {
+    if (fileExists(npmCli)) {
+      await runCommand(process.execPath, [npmCli, ...args], {}, spawnProcess);
+    } else if (platform === 'win32') {
+      await runCommand(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'npm ci --include=dev --cache platform\\launcher\\.npm-cache'], {}, spawnProcess);
+    } else {
+      await runCommand('npm', args, {}, spawnProcess);
+    }
+  } catch {
+    throw new Error('Не удалось установить зависимости проекта. Проверьте сообщения npm выше и доступ к интернету.');
   }
+}
+
+export async function ensureDependencies({ install = installDependencies, ...checks } = {}) {
+  const missing = checkEnvironment(checks);
+  if (missing.length === 0) return { installed: false };
+  console.log('Устанавливаются зависимости проекта: ' + missing.join(', ') + '.');
+  await install();
+  if (checkEnvironment(checks).length) throw new Error('После установки обязательные зависимости проекта недоступны.');
+  return { installed: true };
+}
+
+async function openSystemBrowser(address) {
+  const command = process.platform === 'win32' ? 'rundll32.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+  const args = process.platform === 'win32' ? ['url.dll,FileProtocolHandler', address] : [address];
+  await runCommand(command, args, { stdio: 'ignore' });
+}
+
+export async function openSite(address, { args = process.argv.slice(2), env = process.env, opener = openSystemBrowser } = {}) {
+  if (!args.includes('--open') || env.OPEN_BROWSER === '0') return false;
+  const url = new URL(address);
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || /[\u0000-\u0020\u007f"<>`]/.test(address)) {
+    throw new Error('Недопустимый адрес сайта для открытия браузера.');
+  }
+  await opener(url.href);
+  return true;
 }
 
 function runVite(args) {
@@ -26,12 +77,12 @@ function runVite(args) {
   });
 }
 
-export async function launch() {
-  checkEnvironment();
+export async function launch({ args = process.argv.slice(2), opener } = {}) {
+  await ensureDependencies();
   const envFile = join(root, '.env');
   if (existsSync(envFile)) process.loadEnvFile(envFile);
   process.chdir(root);
-  const dev = process.argv.includes('--dev');
+  const dev = args.includes('--dev');
   const viteConfig = join(root, 'platform/client/vite.config.mjs');
   if (!existsSync(viteConfig)) throw new Error('Файлы интерфейса ещё не готовы: отсутствует конфигурация сборки.');
   if (!dev) await runVite(['build', '--config', viteConfig]);
@@ -45,6 +96,9 @@ export async function launch() {
       serverOptions.databaseName = process.env.MONGODB_DATABASE?.trim() || localDatabase.databaseName;
     } catch (error) {
       console.warn(error.message);
+      serverOptions.mongoUri = 'mongodb://127.0.0.1:27017';
+      serverOptions.databaseName = process.env.MONGODB_DATABASE?.trim() || 'coffee_and_books';
+      console.log('Проверяется локальный сервер MongoDB на 127.0.0.1:27017.');
     }
   }
   let app;
@@ -76,6 +130,8 @@ export async function launch() {
   }
   process.once('SIGINT', () => { void shutdown(); });
   process.once('SIGTERM', () => { void shutdown(); });
+  try { await openSite(address, { args, opener }); }
+  catch { console.warn('Не удалось открыть браузер. Откройте адрес сайта: ' + address); }
   return { ...app, close: shutdown };
 }
 

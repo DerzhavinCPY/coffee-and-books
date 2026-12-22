@@ -6,5 +6,8 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-node platform\launcher\start.mjs
-if errorlevel 1 pause
+node platform\launcher\start.mjs --open
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
