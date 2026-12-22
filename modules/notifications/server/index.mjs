@@ -22,4 +22,3 @@ export async function confirmBooking(bookingId, phone, storage, adapter = create
   return { confirmation, recorded };
 }
 import { CONFIRMATION_STATES } from '../../../platform/contracts/index.mjs';
-
