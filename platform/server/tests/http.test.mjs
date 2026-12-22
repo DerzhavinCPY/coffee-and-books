@@ -56,7 +56,7 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
     const bodies = [
       ['/api/reviews', { name: 'Посетитель', text: 'Текст отзыва' }],
       ['/api/feedback', { name: 'Посетитель', contact: 'visitor@example.test', message: 'Вопрос' }],
-      ['/api/bookings', { name: 'Посетитель', phone: '+79990000000', guests: 2, date: '2027-01-03', time: '12:00' }],
+      ['/api/bookings', { name: 'Посетитель', phone: '+79990000000', email: 'visitor@example.test', guests: 2, date: '2027-01-03', time: '12:00' }],
     ];
     for (const [pathname, body] of bodies) {
       const result = await post(pathname, body);
@@ -78,6 +78,14 @@ test('HTTP API: исходное чтение, ошибки форм и отсу
     const body = { name: 'Посетитель', phone: '+79990000000' };
     assert.equal((await post('/api/events/unknown/registrations', body)).status, 404);
     assert.equal((await post('/api/events/lena-sokol/registrations', body)).status, 409);
+  });
+  await t.test('email брони обязателен и проверяется до записи или SMTP', async () => {
+    const input = { name: 'Посетитель', phone: '+79990000000', guests: 2, date: '2027-01-03', time: '12:00' };
+    for (const email of [undefined, '', 'not-email', 'a@example.test,b@example.test', 'a@example.test\r\nBcc:b@example.test']) {
+      const result = await post('/api/bookings', { ...input, email });
+      assert.equal(result.status, 422);
+      assert.ok(result.body.error.fields.email);
+    }
   });
   await t.test('ошибки JSON, размера, параметров и API остаются JSON', async () => {
     const malformed = await request('/api/reviews', {

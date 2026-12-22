@@ -34,6 +34,12 @@ test('настоящая MongoDB: отзыв, бронь, обращение и 
   skip: mongoUri && databaseName ? false : 'Нужны отдельные TEST_MONGODB_URI и TEST_MONGODB_DATABASE.',
   timeout: 45000,
 }, async t => {
+  const previousSmtpHost = process.env.SMTP_HOST;
+  process.env.SMTP_HOST = '';
+  t.after(() => {
+    if (previousSmtpHost === undefined) delete process.env.SMTP_HOST;
+    else process.env.SMTP_HOST = previousSmtpHost;
+  });
   assertDedicatedDatabase(databaseName, process.env.MONGODB_DATABASE, process.env.MONGODB_URI);
   const { MongoClient, ObjectId } = await import('mongodb');
   const runId = randomUUID();
@@ -135,13 +141,14 @@ test('настоящая MongoDB: отзыв, бронь, обращение и 
   assert.equal(Object.hasOwn(publicReview, 'integrationTestRun'), false);
 
   const booking = await post('/api/bookings', {
-    name: runName, phone: '+79990000000', date: '2099-01-02', time: '12:00', guests: 2,
+    name: runName, phone: '+79990000000', email: 'integration@example.test', date: '2099-01-02', time: '12:00', guests: 2,
   });
   assert.equal(booking.data.status, 'requested');
   assert.equal(booking.data.confirmation.status, 'not_configured');
   assert.equal(booking.meta.confirmationTracking, 'saved');
   const storedBooking = await mark('bookingRequests', booking.data.id, { name: runName });
   assert.equal(storedBooking.guests, 2);
+  assert.equal(storedBooking.email, 'integration@example.test');
   assert.equal(storedBooking.date, '2099-01-02');
   assert.equal(storedBooking.time, '12:00');
   assert.equal(storedBooking.status, 'requested');

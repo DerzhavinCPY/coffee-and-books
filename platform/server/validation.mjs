@@ -1,4 +1,5 @@
 import { HttpError } from './http.mjs';
+import { domainToASCII } from 'node:url';
 
 export function validateFields(input, rules) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
@@ -29,6 +30,27 @@ export function textField(label, maxLength) {
 export const nameField = textField('имя', 120);
 export const messageField = textField('текст', 5000);
 export const contactField = textField('контакт для ответа', 200);
+
+export function emailField(value) {
+  if (typeof value !== 'string' || /[\r\n]/.test(value)) throw new Error('Укажите корректный email.');
+  const email = value.trim();
+  if (!email || email.length > 254 || /[\u0000-\u0020\u007f]/.test(email)) {
+    throw new Error('Укажите корректный email длиной не более 254 символов.');
+  }
+  const parts = email.split('@');
+  if (parts.length !== 2) throw new Error('Укажите один корректный email.');
+  const [local, domain] = parts;
+  if (/[\/\\?#:%[\]<>;,]/.test(domain)) throw new Error('Укажите корректный email.');
+  const atom = /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*$/;
+  const asciiDomain = domainToASCII(domain).toLowerCase();
+  const labels = asciiDomain.split('.');
+  if (!local || local.length > 64 || !atom.test(local) || labels.length < 2 ||
+      labels.some(label => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
+      /^\d+$/.test(labels.at(-1)) || local.length + asciiDomain.length + 1 > 254) {
+    throw new Error('Укажите корректный email.');
+  }
+  return local + '@' + asciiDomain;
+}
 
 export function phoneField(value) {
   const phone = textField('телефон', 40)(value);

@@ -5,7 +5,7 @@ import { createStorage } from './storage.mjs';
 export { HttpError } from './http.mjs';
 export { startLocalDatabase } from './local-database.mjs';
 export {
-  validateFields, nameField, messageField, contactField, phoneField,
+  validateFields, nameField, messageField, contactField, phoneField, emailField,
   dateField, timeField, guestsField, monthField,
 } from './validation.mjs';
 
