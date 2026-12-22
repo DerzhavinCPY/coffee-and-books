@@ -77,6 +77,15 @@ function runVite(args) {
   });
 }
 
+export async function startAvailableServer(startServer, options = {}) {
+  try { return await startServer(options); }
+  catch (error) {
+    if (error?.code !== 'EADDRINUSE') throw error;
+    console.warn('Порт сайта занят. Выбирается свободный порт.');
+    return startServer({ ...options, port: 0 });
+  }
+}
+
 export async function launch({ args = process.argv.slice(2), opener } = {}) {
   await ensureDependencies();
   const envFile = join(root, '.env');
@@ -102,7 +111,7 @@ export async function launch({ args = process.argv.slice(2), opener } = {}) {
     }
   }
   let app;
-  try { app = await startServer(serverOptions); }
+  try { app = await startAvailableServer(startServer, serverOptions); }
   catch (error) { await localDatabase?.close(); throw error; }
   const address = app.url ?? 'http://127.0.0.1:3000';
   console.log('Сервер запущен: ' + address);
