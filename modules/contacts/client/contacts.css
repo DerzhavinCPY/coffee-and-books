@@ -4,7 +4,9 @@
   .contact-summary > p > svg { flex-shrink: 0; margin-top: 2px; opacity: .7; }
   .contact-summary a:hover { text-decoration: underline; }
   .social-links { display: flex; gap: 15px; flex-wrap: wrap; font-size: 11px; }
-  .social-links a { display: inline-flex; align-items: center; gap: 5px; }
+  .social-links a, .social-links button { display: inline-flex; align-items: center; gap: 5px; }
+  .social-links button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .social-links button:hover { text-decoration: underline; }
   .contact-layout { display: grid; grid-template-columns: .9fr 1.1fr; border: 1px solid var(--line); background: var(--white); border-radius: 4px; overflow: hidden; }
   .contact-details { padding: 40px; }
   .contact-details h2 { font-size: 39px; margin-bottom: 30px; }
