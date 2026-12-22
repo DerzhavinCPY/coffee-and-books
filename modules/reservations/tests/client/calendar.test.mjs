@@ -14,8 +14,9 @@ test('Календарь учитывает понедельник, високо
   assert.deepEqual(calendarCells('2026-13'), []);
 });
 
-test('Неотправленное подтверждение не представляется отправленным', () => {
-  assert.match(confirmationMessage('sent'), /отправлено/);
+test('Статус отправки письма не обещает доставку или свободный столик', () => {
+  assert.match(confirmationMessage('sent'), /Письмо о получении заявки отправлено/);
+  assert.match(confirmationMessage('sent'), /не гарантирует доставку письма или наличие свободного столика/);
   assert.match(confirmationMessage('not_configured'), /недоступно/);
   assert.match(confirmationMessage('failed'), /не удалось/);
   assert.match(confirmationMessage('pending'), /ожидает/);
@@ -42,8 +43,8 @@ test('Сбой записи статуса подтверждения явно �
   const feedback = bookingFeedback(result, { confirmationTracking: 'unavailable' });
   assert.equal(feedback.warning, true);
   assert.match(feedback.message, /записать статус подтверждения не удалось/);
-  assert.match(feedback.message, /Доставка сообщения не подтверждена/);
-  assert.doesNotMatch(feedback.message, /Сообщение с подтверждением отправлено/);
+  assert.match(feedback.message, /Доставка письма не подтверждена/);
+  assert.doesNotMatch(feedback.message, /Письмо о получении заявки отправлено/);
   assert.equal(bookingFeedback(result, { confirmationTracking: 'saved' }).warning, false);
   assert.equal(bookingFeedback(null, null), null);
 });
