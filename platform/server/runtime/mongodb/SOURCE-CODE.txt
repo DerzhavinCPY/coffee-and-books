@@ -1,0 +1,10 @@
+MongoDB Community Server 6.0.30
+
+Original binary distribution:
+https://fastdl.mongodb.org/windows/mongodb-windows-x86_64-6.0.30.zip
+
+Corresponding source code and build scripts for this exact release:
+https://github.com/mongodb/mongo/tree/r6.0.30
+https://github.com/mongodb/mongo/archive/refs/tags/r6.0.30.tar.gz
+
+The original LICENSE-Community.txt, MPL-2 and THIRD-PARTY-NOTICES are included alongside this file. The MongoDB executable is provided without modification.

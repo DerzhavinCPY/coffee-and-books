@@ -8,12 +8,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(join(root, 'package.json'));
 const dependencies = ['react', 'react-dom', 'vite', 'mongodb', 'nodemailer'];
 
-export function checkEnvironment({ nodeVersion = process.versions.node, resolveDependency = name => require.resolve(name) } = {}) {
+export function checkEnvironment({ nodeVersion = process.versions.node, resolveDependency = name => require.resolve(name), portable = false } = {}) {
   const [major, minor] = nodeVersion.split('.').map(Number);
   if (!Number.isInteger(major) || !Number.isInteger(minor) || major < 22 || (major === 22 && minor < 24)) {
     throw new Error('Для запуска нужен Node.js версии 22.24 или новее.');
   }
-  return dependencies.filter(name => {
+  return dependencies.filter(name => !portable || name !== 'vite').filter(name => {
     try { resolveDependency(name); return false; }
     catch { return true; }
   });
@@ -44,9 +44,10 @@ export async function installDependencies({ spawnProcess = spawn, platform = pro
   }
 }
 
-export async function ensureDependencies({ install = installDependencies, ...checks } = {}) {
-  const missing = checkEnvironment(checks);
+export async function ensureDependencies({ install = installDependencies, portable = false, ...checks } = {}) {
+  const missing = checkEnvironment({ ...checks, portable });
   if (missing.length === 0) return { installed: false };
+  if (portable) throw new Error('Готовый комплект неполон: отсутствуют библиотеки ' + missing.join(', ') + '. Распакуйте полный комплект заново.');
   console.log('Устанавливаются зависимости проекта: ' + missing.join(', ') + '.');
   await install();
   if (checkEnvironment(checks).length) throw new Error('После установки обязательные зависимости проекта недоступны.');
@@ -86,27 +87,52 @@ export async function startAvailableServer(startServer, options = {}) {
   }
 }
 
-export async function launch({ args = process.argv.slice(2), opener } = {}) {
-  await ensureDependencies();
-  const envFile = join(root, '.env');
-  if (existsSync(envFile)) process.loadEnvFile(envFile);
-  process.chdir(root);
+export async function launch({
+  args = process.argv.slice(2), opener, env = process.env,
+  nodeVersion, resolveDependency, install,
+  fileExists = existsSync, loadEnvFile = path => process.loadEnvFile(path),
+  build = runVite, loadServer = () => import('../server/index.mjs'),
+  fetchHealth = fetch, spawnProcess = spawn,
+} = {}) {
+  const portable = args.includes('--portable');
   const dev = args.includes('--dev');
+  if (portable && dev) throw new Error('Режим --portable несовместим с --dev. Запускайте готовый комплект без --dev.');
+  await ensureDependencies({ portable, nodeVersion, resolveDependency, install });
   const viteConfig = join(root, 'platform/client/vite.config.mjs');
-  if (!existsSync(viteConfig)) throw new Error('Файлы интерфейса ещё не готовы: отсутствует конфигурация сборки.');
-  if (!dev) await runVite(['build', '--config', viteConfig]);
-  const { startServer, startLocalDatabase } = await import('../server/index.mjs');
+  if (portable) {
+    if (!fileExists(join(root, 'platform/client/dist/index.html'))) throw new Error('Готовый комплект неполон: отсутствует platform/client/dist/index.html. Распакуйте полный комплект заново.');
+  } else if (!fileExists(viteConfig)) {
+    throw new Error('Файлы интерфейса ещё не готовы: отсутствует конфигурация сборки.');
+  }
+  const envFile = join(root, '.env');
+  if (fileExists(envFile)) loadEnvFile(envFile);
+  process.chdir(root);
+  if (!portable && !dev) await build(['build', '--config', viteConfig]);
+  const { startServer, startLocalDatabase, prepareLocalDatabaseRuntime } = await loadServer();
   let localDatabase;
   const serverOptions = {};
-  if (!process.env.MONGODB_URI?.trim()) {
+  if (portable) {
+    if (typeof prepareLocalDatabaseRuntime !== 'function') {
+      throw new Error('Готовый комплект неполон: отсутствует функция подготовки библиотек MongoDB. Распакуйте полный комплект заново.');
+    }
+    await prepareLocalDatabaseRuntime();
+    localDatabase = await startLocalDatabase({ isolated: true });
+    if (typeof localDatabase?.uri !== 'string' || !localDatabase.uri.trim() ||
+        typeof localDatabase?.databaseName !== 'string' || !localDatabase.databaseName.trim()) {
+      await localDatabase?.close?.();
+      throw new Error('Не получены параметры собственной MongoDB готового комплекта. Запуск остановлен.');
+    }
+    serverOptions.mongoUri = localDatabase.uri;
+    serverOptions.databaseName = localDatabase.databaseName;
+  } else if (!env.MONGODB_URI?.trim()) {
     try {
       localDatabase = await startLocalDatabase();
       serverOptions.mongoUri = localDatabase.uri;
-      serverOptions.databaseName = process.env.MONGODB_DATABASE?.trim() || localDatabase.databaseName;
+      serverOptions.databaseName = env.MONGODB_DATABASE?.trim() || localDatabase.databaseName;
     } catch (error) {
       console.warn(error.message);
       serverOptions.mongoUri = 'mongodb://127.0.0.1:27017';
-      serverOptions.databaseName = process.env.MONGODB_DATABASE?.trim() || 'coffee_and_books';
+      serverOptions.databaseName = env.MONGODB_DATABASE?.trim() || 'coffee_and_books';
       console.log('Проверяется локальный сервер MongoDB на 127.0.0.1:27017.');
     }
   }
@@ -116,7 +142,7 @@ export async function launch({ args = process.argv.slice(2), opener } = {}) {
   const address = app.url ?? 'http://127.0.0.1:3000';
   console.log('Сервер запущен: ' + address);
   try {
-    const response = await fetch(new URL('/api/health', address));
+    const response = await fetchHealth(new URL('/api/health', address));
     const health = await response.json();
     if (health.data?.database !== 'ready') {
       console.warn('MongoDB не подключена. Страницы доступны, сохранение форм пока недоступно.');
@@ -126,7 +152,7 @@ export async function launch({ args = process.argv.slice(2), opener } = {}) {
   }
   let client;
   if (dev) {
-    client = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), '--config', viteConfig, '--host', '127.0.0.1'], { cwd: root, stdio: 'inherit', windowsHide: true });
+    client = spawnProcess(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), '--config', viteConfig, '--host', '127.0.0.1'], { cwd: root, stdio: 'inherit', windowsHide: true });
     client.once('error', (error) => { console.error(error.message); void shutdown(); });
     client.once('exit', () => { void shutdown(); });
   }
@@ -134,12 +160,15 @@ export async function launch({ args = process.argv.slice(2), opener } = {}) {
   async function shutdown() {
     if (closing) return;
     closing = true;
+    process.removeListener('SIGINT', onSignal);
+    process.removeListener('SIGTERM', onSignal);
     if (client && !client.killed) client.kill();
     try { await app.close(); } finally { await localDatabase?.close(); }
   }
-  process.once('SIGINT', () => { void shutdown(); });
-  process.once('SIGTERM', () => { void shutdown(); });
-  try { await openSite(address, { args, opener }); }
+  function onSignal() { void shutdown(); }
+  process.once('SIGINT', onSignal);
+  process.once('SIGTERM', onSignal);
+  try { await openSite(address, { args, env, opener }); }
   catch { console.warn('Не удалось открыть браузер. Откройте адрес сайта: ' + address); }
   return { ...app, close: shutdown };
 }
