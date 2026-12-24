@@ -19,9 +19,9 @@ internal static class Program
     {
         bool quiet = Environment.GetEnvironmentVariable("OPEN_BROWSER") == "0";
         string directory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-        string script = Path.Combine(directory, "Запуск проекта.cmd");
+        string script = Path.Combine(directory, "Запуск Windows 10 и 11.cmd");
         if (!File.Exists(script))
-            return Fail("Рядом с Coffee and Books.exe не найден файл «Запуск проекта.cmd». Распакуйте комплект полностью.", quiet, 2);
+            return Fail("Рядом с Coffee and Books Windows 10 и 11.exe не найден файл «Запуск Windows 10 и 11.cmd». Распакуйте комплект полностью.", quiet, 2);
 
         try
         {

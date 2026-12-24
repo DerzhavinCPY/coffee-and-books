@@ -4,6 +4,7 @@ import { createServer } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
+import { getWindowsDatabaseProfile } from './windows-database.mjs';
 
 const serverDirectory = fileURLToPath(new URL('./', import.meta.url));
 const runtimeDirectory = path.join(serverDirectory, 'runtime');
@@ -26,7 +27,7 @@ async function sameDirectory(first, second) {
   } catch { return false; }
 }
 
-async function inspectDatabase(MongoClient, uri, expectedPid) {
+async function inspectDatabase(MongoClient, uri, expectedPid, selectedDataDirectory = dataDirectory) {
   const client = new MongoClient(uri, {
     serverSelectionTimeoutMS: 700, connectTimeoutMS: 700, socketTimeoutMS: 1000,
     maxPoolSize: 1,
@@ -39,7 +40,7 @@ async function inspectDatabase(MongoClient, uri, expectedPid) {
       admin.command({ getCmdLineOpts: 1 }), admin.command({ serverStatus: 1 }),
     ]);
     const bind = options.parsed?.net?.bindIp;
-    const matchingPath = await sameDirectory(options.parsed?.storage?.dbPath || '', dataDirectory);
+    const matchingPath = await sameDirectory(options.parsed?.storage?.dbPath || '', selectedDataDirectory);
     if (bind !== '127.0.0.1' || !matchingPath || !Number.isInteger(status.pid)
       || (expectedPid !== undefined && status.pid !== expectedPid)) {
       throw localError('LOCAL_MONGODB_CONFLICT', 'Локальный порт занят другой MongoDB. Её процесс не изменён.');
@@ -51,9 +52,9 @@ async function inspectDatabase(MongoClient, uri, expectedPid) {
   } finally { await client.close().catch(() => {}); }
 }
 
-async function readState() {
+async function readState(selectedStateFile = stateFile) {
   try {
-    const state = JSON.parse(await readFile(stateFile, 'utf8'));
+    const state = JSON.parse(await readFile(selectedStateFile, 'utf8'));
     if (Number.isInteger(state?.port) && state.port > 0 && state.port <= 65535 && state.port !== 27017
       && Number.isInteger(state.pid) && state.pid > 0) return state;
   } catch {}
@@ -76,8 +77,8 @@ function freePort() {
   });
 }
 
-async function requireExecutable() {
-  try { await access(executable); }
+async function requireExecutable(selectedExecutable = executable) {
+  try { await access(selectedExecutable); }
   catch { throw localError('LOCAL_MONGODB_NOT_INSTALLED', 'Локальные файлы MongoDB ещё не установлены.'); }
 }
 
@@ -86,15 +87,20 @@ export async function startLocalDatabase({ isolated = false } = {}) {
     throw localError('LOCAL_MONGODB_PLATFORM', 'Локальная сборка MongoDB предназначена для Windows x64.');
   }
   const { MongoClient } = await import('mongodb');
+  const profile = isolated ? getWindowsDatabaseProfile() : null;
+  const selectedExecutable = profile?.executable ?? executable;
+  const selectedDataDirectory = profile?.dataDirectory ?? dataDirectory;
+  const selectedLogDirectory = profile?.logDirectory ?? logDirectory;
+  const selectedStateFile = profile?.stateFile ?? stateFile;
   let port = 27017;
   let uri = 'mongodb://127.0.0.1:' + port;
   if (isolated) {
-    await requireExecutable();
-    const state = await readState();
+    await requireExecutable(selectedExecutable);
+    const state = await readState(selectedStateFile);
     if (state) {
       const savedUri = 'mongodb://127.0.0.1:' + state.port;
       try {
-        const existing = await inspectDatabase(MongoClient, savedUri, state.pid);
+        const existing = await inspectDatabase(MongoClient, savedUri, state.pid, selectedDataDirectory);
         if (existing) return { uri: savedUri, databaseName, pid: existing.pid, owned: false, async close() {} };
       } catch (error) {
         if (error.code !== 'LOCAL_MONGODB_CONFLICT') throw error;
@@ -103,15 +109,15 @@ export async function startLocalDatabase({ isolated = false } = {}) {
     port = await freePort();
     uri = 'mongodb://127.0.0.1:' + port;
   } else {
-    const existing = await inspectDatabase(MongoClient, uri);
+    const existing = await inspectDatabase(MongoClient, uri, undefined, selectedDataDirectory);
     if (existing) return { uri, databaseName, pid: existing.pid, owned: false, async close() {} };
-    await requireExecutable();
+    await requireExecutable(selectedExecutable);
   }
-  await Promise.all([mkdir(dataDirectory, { recursive: true }), mkdir(logDirectory, { recursive: true })]);
-  const child = spawn(executable, [
+  await Promise.all([mkdir(selectedDataDirectory, { recursive: true }), mkdir(selectedLogDirectory, { recursive: true })]);
+  const child = spawn(selectedExecutable, [
     '--bind_ip', '127.0.0.1', '--port', String(port),
-    '--dbpath', dataDirectory,
-    '--logpath', path.join(logDirectory, 'mongodb.log'), '--logappend',
+    '--dbpath', selectedDataDirectory,
+    '--logpath', path.join(selectedLogDirectory, 'mongodb.log'), '--logappend',
   ], {
     cwd: serverDirectory, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'],
   });
@@ -161,9 +167,9 @@ export async function startLocalDatabase({ isolated = false } = {}) {
         }
         throw localError('LOCAL_MONGODB_START_FAILED', 'Локальная MongoDB завершилась при запуске. Проверьте её журнал.');
       }
-      const ready = await inspectDatabase(MongoClient, uri, child.pid);
+      const ready = await inspectDatabase(MongoClient, uri, child.pid, selectedDataDirectory);
       if (ready && !exited && ready.pid === child.pid) {
-        if (isolated) await writeFile(stateFile, JSON.stringify({ port, pid: child.pid }) + '\n', 'utf8');
+        if (isolated) await writeFile(selectedStateFile, JSON.stringify({ port, pid: child.pid }) + '\n', 'utf8');
         return { uri, databaseName, pid: child.pid, owned: true, close };
       }
       await delay(200);

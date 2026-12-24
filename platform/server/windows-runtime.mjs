@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { prepareWindowsDatabase } from './windows-database.mjs';
 
 const directoryDefault = fileURLToPath(new URL('./runtime/mongodb/', import.meta.url));
 const packageUrl = 'https://download.visualstudio.microsoft.com/download/pr/ced55bd0-7b56-4221-832d-ba87f2f40e8c/CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B/VC_redist.x64.exe';
@@ -11,6 +12,7 @@ const packageSize = 25635768;
 const packageHash = 'cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b';
 const files = [
   { entry: 'msvcp140.dll_amd64', target: 'bin/msvcp140.dll', size: 557728, hash: '0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9' },
+  { entry: 'msvcp140_1.dll_amd64', target: 'bin/msvcp140_1.dll', size: 35952, hash: 'bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d' },
   { entry: 'vcruntime140.dll_amd64', target: 'bin/vcruntime140.dll', size: 124544, hash: 'd5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066' },
   { entry: 'vcruntime140_1.dll_amd64', target: 'bin/vcruntime140_1.dll', size: 49792, hash: '1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f' },
   { entry: 'u4', target: 'LICENSE-Microsoft.rtf', size: 9235, hash: '8099dc3cf9502c335da829e5c755948a12e3e6de490eb492a99deb673d883d8b' },
@@ -83,10 +85,14 @@ function cabinet(buffer, offset, size, headerSize = size) {
 }
 
 export async function prepareLocalDatabaseRuntime({
-  directory = directoryDefault, download = downloadPackage, spawnProcess = spawn,
+  directory, download = downloadPackage, spawnProcess = spawn,
   filesystem: fs = filesystem, sha256 = digest, systemRoot = process.env.SystemRoot,
   platform = process.platform, arch = process.arch, report = console.log,
 } = {}) {
+  if (directory === undefined) {
+    const profile = await prepareWindowsDatabase();
+    directory = profile?.directory ?? directoryDefault;
+  }
   if (typeof directory !== 'string' || !directory.trim()) throw runtimeError('LOCAL_RUNTIME_PATH', 'Не задан каталог компонентов MongoDB.');
   const root = path.resolve(directory);
   let temporary;

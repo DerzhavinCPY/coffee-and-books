@@ -1,0 +1,10 @@
+MongoDB Community Server 9.0.9
+
+Original binary distribution:
+https://fastdl.mongodb.org/windows/mongodb-windows-x86_64-9.0.9.zip
+
+Corresponding source code and build scripts for this exact release:
+https://github.com/mongodb/mongo/tree/r9.0.9
+https://github.com/mongodb/mongo/archive/refs/tags/r9.0.9.tar.gz
+
+The original LICENSE-Community.txt, MPL-2 and THIRD-PARTY-NOTICES are included alongside this file. The MongoDB executable is provided without modification.
